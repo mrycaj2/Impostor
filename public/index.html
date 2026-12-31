@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Impostor</title>
+<meta name="description" content="Wszyscy znają hasło. Jeden z was tylko udaje. Wejdź do pokoju i zagraj.">
+<meta property="og:title" content="Impostor">
+<meta property="og:description" content="Wszyscy znają hasło. Jeden z was tylko udaje. Wejdź do pokoju i zagraj.">
+<meta name="theme-color" content="#8d1036">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="/fonts.css">
+<script type="module" src="/app.js"></script>
+</head>
+<body>
+<main>
+<p id="net" role="status" hidden>Łączę z pokojem…</p>
+
+<section id="home">
+<svg id="pic" viewBox="0 0 400 262" role="img" aria-label="Pięć kart z oczami. Cztery zerkają na środkową, która udaje, że nic się nie dzieje, w okularach i z doklejonymi wąsami">
+<ellipse cx="200" cy="196" rx="235" ry="54" fill="#6b0928"/>
+<g transform="translate(30 146) rotate(-14)"><rect x="-41" y="-60" width="90" height="128" rx="14" fill="#5a0721"/><rect x="-45" y="-64" width="90" height="128" rx="14" fill="#fff"/><circle cx="-15" cy="-22" r="10" fill="#fff" stroke="#3a0416" stroke-width="4"/><circle cx="-10" cy="-21" r="4.500" fill="#3a0416"/><circle cx="15" cy="-22" r="10" fill="#fff" stroke="#3a0416" stroke-width="4"/><circle cx="20" cy="-21" r="4.500" fill="#3a0416"/><path d="M-9 8h18" stroke="#3a0416" stroke-width="5" stroke-linecap="round"/></g><g transform="translate(370 146) rotate(14)"><rect x="-41" y="-60" width="90" height="128" rx="14" fill="#5a0721"/><rect x="-45" y="-64" width="90" height="128" rx="14" fill="#fff"/><circle cx="-15" cy="-22" r="10" fill="#fff" stroke="#3a0416" stroke-width="4"/><circle cx="-20" cy="-21" r="4.500" fill="#3a0416"/><circle cx="15" cy="-22" r="10" fill="#fff" stroke="#3a0416" stroke-width="4"/><circle cx="10" cy="-21" r="4.500" fill="#3a0416"/><path d="M-9 8h18" stroke="#3a0416" stroke-width="5" stroke-linecap="round"/></g><g transform="translate(104 128) rotate(-7)"><rect x="-41" y="-60" width="90" height="128" rx="14" fill="#5a0721"/><rect x="-45" y="-64" width="90" height="128" rx="14" fill="#fff"/><circle cx="-15" cy="-22" r="10" fill="#fff" stroke="#3a0416" stroke-width="4"/><circle cx="-10" cy="-21" r="4.500" fill="#3a0416"/><circle cx="15" cy="-22" r="10" fill="#fff" stroke="#3a0416" stroke-width="4"/><circle cx="20" cy="-21" r="4.500" fill="#3a0416"/><path d="M-9 8h18" stroke="#3a0416" stroke-width="5" stroke-linecap="round"/></g><g transform="translate(296 128) rotate(7)"><rect x="-41" y="-60" width="90" height="128" rx="14" fill="#5a0721"/><rect x="-45" y="-64" width="90" height="128" rx="14" fill="#fff"/><circle cx="-15" cy="-22" r="10" fill="#fff" stroke="#3a0416" stroke-width="4"/><circle cx="-20" cy="-21" r="4.500" fill="#3a0416"/><circle cx="15" cy="-22" r="10" fill="#fff" stroke="#3a0416" stroke-width="4"/><circle cx="10" cy="-21" r="4.500" fill="#3a0416"/><path d="M-9 8h18" stroke="#3a0416" stroke-width="5" stroke-linecap="round"/></g>
+<g id="bob"><rect x="146" y="42" width="116" height="164" rx="18" fill="#5a0721"/><rect x="141" y="36" width="116" height="164" rx="18" fill="#ffd83d"/>
+<g transform="translate(139 82)" stroke="#2a0711" stroke-width="6" fill="#fff"><circle cx="34" cy="22" r="18"/><circle cx="86" cy="22" r="18"/><path d="M52 20h16" fill="none"/></g>
+<g transform="translate(139 82)" fill="#2a0711"><circle cx="34" cy="16" r="7"/><circle cx="86" cy="16" r="7"/><path d="M60 46C46 36 26 42 14 58C32 66 52 64 60 55C68 64 88 66 106 58C94 42 74 36 60 46Z"/></g></g>
+</svg>
+<h1>Impostor</h1>
+<p>Wszyscy znają hasło. Jeden z was tylko udaje.</p>
+<div class="col">
+<button class="go" id="bBack" hidden></button>
+<button class="go" id="bNew">Załóż pokój</button>
+<button id="bJoin">Mam kod do pokoju</button>
+<button id="bSolo">Mamy tylko jeden telefon</button>
+</div>
+<p class="err" id="homeErr" role="alert"></p>
+<details><summary>Jak się gra</summary>
+<ol>
+<li>Każdy po cichu sprawdza swoją kartę. Wszyscy dostają to samo hasło, impostor nie dostaje go wcale.</li>
+<li>Po kolei mówicie <b>jedno słowo</b>, które kojarzy się z hasłem. Zbyt oczywiste pomoże impostorowi, zbyt dziwne rzuci podejrzenie na was.</li>
+<li>Po dwóch kółkach gadacie i na trzy wskazujecie palcem podejrzanego.</li>
+<li>Trafiliście? Impostor ma ostatnią szansę: jeśli zgadnie hasło, i tak wygrywa.</li>
+</ol></details>
+</section>
+
+<section id="join" hidden>
+<div class="top"><button class="back" data-home aria-label="Wróć">←</button><h2>Wpisz kod</h2></div>
+<form class="col" id="codeForm"><input class="field" id="code" maxlength="5" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Kod pokoju"><p id="codeErr" class="err" role="alert"></p><button class="go">Wchodzę</button></form>
+</section>
+
+<section id="name" hidden>
+<div class="top"><button class="back" data-home aria-label="Wróć">←</button><h2>Jak masz na imię?</h2></div>
+<form class="col" id="nameForm"><input class="field" id="nick" maxlength="16" autocomplete="nickname" spellcheck="false" aria-label="Twoje imię"><p id="who"></p><button class="go">Dołączam</button></form>
+</section>
+
+<section id="lobby" hidden>
+<div class="top"><div><h2>Poczekalnia</h2></div><button class="back" data-leave aria-label="Wyjdź z pokoju">✕</button></div>
+<div class="tick" data-invite></div>
+<div class="bar" id="lobbyBar"></div>
+<h2 id="lobbyN"></h2><ul class="list" data-list></ul>
+<details id="lobbySet"><summary>Ustawienia gry</summary><div id="lobbyOpts"></div></details>
+</section>
+
+<section id="game" hidden>
+<div class="top"><div><h2 id="gT"></h2><small id="gS"></small></div><button class="back" data-leave aria-label="Wyjdź z pokoju">✕</button></div>
+<button id="card" aria-live="polite"></button>
+<div id="below" class="bar"></div>
+<div id="gameList"><h2>Gracze</h2><ul class="list" data-list></ul>
+<details><summary>Zaproś kogoś jeszcze</summary><div class="tick" data-invite style="margin-bottom:14px"></div></details></div>
+</section>
+
+<section id="solo" hidden>
+<div class="top"><button class="back" data-home aria-label="Wróć">←</button><h2>Jeden telefon</h2></div>
+<fieldset><legend>Ilu was gra?</legend><div class="step"><button id="nM" aria-label="Mniej graczy">−</button><output id="n" class="big"></output><button id="nP" aria-label="Więcej graczy">+</button></div></fieldset>
+<div id="soloOpts"></div>
+<button class="go wide" id="bSoloGo">Gramy</button>
+</section>
+</main>
+</body>
+</html>
