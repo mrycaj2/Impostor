@@ -13,8 +13,8 @@ export const CATS=[
 export const ALL_CATS=(1<<CATS.length)-1;
 export const pool=o=>CATS.flatMap((c,i)=>o.cats>>i&1?c.words.filter(x=>x.easy||!o.easy).map(x=>({w:x.w,h:x.h,cat:c.name})):[]);
 export const maxImp=n=>Math.max(1,Math.min(3,Math.floor((n-1)/2)));
-export const DEFAULTS={imp:1,cats:ALL_CATS,hint:1,easy:0};
-export const clean=o=>({imp:[1,2,3].includes(o?.imp)?o.imp:1,cats:(o?.cats&ALL_CATS)||ALL_CATS,hint:o?.hint?1:0,easy:o?.easy?1:0});
+export const DEFAULTS={imp:1,cats:ALL_CATS,hint:1,easy:0,type:1};
+export const clean=o=>({imp:[1,2,3].includes(o?.imp)?o.imp:1,cats:(o?.cats&ALL_CATS)||ALL_CATS,hint:o?.hint?1:0,easy:o?.easy?1:0,type:o?.type===0?0:1});
 const rnd=n=>{const a=new Uint32Array(1),lim=2**32-2**32%n;do crypto.getRandomValues(a);while(a[0]>=lim);return a[0]%n};
 // Losuje rundę. ids = gracze, used = hasła, które już były (nie powtarzają się, dopóki pula się nie skończy).
 export const deal=(o,ids,used)=>{

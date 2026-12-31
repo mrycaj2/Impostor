@@ -61,7 +61,8 @@ function drawOpts(box,o,n,set){const g=(t,kids,s)=>{const f=el('fieldset');f.app
     g('Ilu impostorów?',[1,2,3].map(i=>{const b=pick(i,imp===i,()=>set({imp:i}));b.disabled=i>m;return b}),m<3?`Dwóch od 5 graczy, trzech od 7.`:imp>1?'Nie wiedzą o sobie nawzajem, a każdy dostaje inne skojarzenie.':''),
     g('Z czego hasła?',CATS.map((c,i)=>pick(c.name,!!(o.cats>>i&1),()=>{const x=o.cats^1<<i;if(x)set({cats:x})})),'Haseł w puli: '+pool(o).length),
     g('Poziom haseł',[pick('Proste słowa',!!o.easy,()=>set({easy:1})),pick('Wszystkie',!o.easy,()=>set({easy:0}))],o.easy?'Tylko łatwe hasła z jednego słowa, np. dom, pizza, bałwan.':'Także dłuższe i trudniejsze.'),
-    g('Podpowiedź dla impostora',[pick('Dostaje dalekie skojarzenie',!!o.hint,()=>set({hint:1})),pick('Nie dostaje nic',!o.hint,()=>set({hint:0}))]))}
+    g('Podpowiedź dla impostora',[pick('Dostaje dalekie skojarzenie',!!o.hint,()=>set({hint:1})),pick('Nie dostaje nic',!o.hint,()=>set({hint:0}))]),
+    ...(box.id==='lobbyOpts'?[g('Wpisywanie słów',[pick('Z wpisywaniem',o.type!==0,()=>set({type:1})),pick('Tylko na głos',o.type===0,()=>set({type:0}))],o.type===0?'Mówicie bez telefonów. Gra pokazuje tylko, kto zaczyna.':'Gra pilnuje kolejki, a każdy wpisuje swoje słowo albo je pomija.')]:[]))}
 
 let invited='';
 function drawInvite(){if(invited===R.code)return;invited=R.code;const url=location.origin+'/'+R.code,q=qrcode(0,'M');q.addData(url);q.make();
@@ -86,7 +87,7 @@ const initials=()=>{const t=R.table,low=x=>[...x][0].toLocaleUpperCase('pl'),o={
   for(const p of t){const a=low(p.name),same=t.filter(q=>low(q.name)===a).length>1;o[p.id]=a+(same?p.name.match(/ (\d+)$/)?.[1]||[...p.name][1]||'':'')}return o};
 const avatar=(id,ini)=>{const a=el('span','av',ini[id]||'?');a.style.background=TINT[id%TINT.length];a.title=R.table.find(p=>p.id===id)?.name||'';return a};
 let turnK='';
-function drawTalk(){const on=R.phase==='play';$('talk').hidden=!on;if(!on)return;const t=R.turn,mine=t.id===R.me;
+function drawTalk(){const on=R.phase==='play'&&R.opts.type!==0;$('talk').hidden=!on;if(!on)return;const t=R.turn,mine=t.id===R.me;
   $('turnT').textContent=mine?'Twoja kolej':'Teraz mówi '+t.name;
   $('turnS').textContent=(mine?'Powiedz jedno słowo na głos i wpisz je tutaj. ':'')+`Kółko ${t.lap}`+(t.next?`, następna osoba: ${t.next===R.players.find(p=>p.id===R.me)?.name?'ty':t.next}`:'');
   const k=R.code+R.round+':'+t.k;if(k!==turnK){turnK=k;$('word').value='';if(mine)navigator.vibrate?.(80)}
@@ -134,9 +135,10 @@ function drawRoom(){const boss=R.me===R.host,host=R.players.find(p=>p.id===R.hos
   const voting=R.phase==='vote',cur=R.turn,sig=JSON.stringify([R.code,R.round,R.phase,boss,host,ask,cur,off,R.hostGone===0,R.players.length,R.me]);
   if(sig===belowK)return;belowK=sig;below.replaceChildren();
   if(R.result)$('resBox').replaceChildren(result(R.result.word,R.result.imps));else $('resBox').replaceChildren();
+  if(R.phase==='play'&&R.opts.type===0)below.append(el('p','say','Zaczyna '+R.start));
   if(boss){const next=(t,c)=>{const b=btn(t,()=>send({t:'next',r:R.round}),c);b.disabled=R.players.length<3;return b},w=el('div','two');
     below.append(R.result?next('Następna runda','go'):voting?revealBtn(()=>send({t:'reveal',r:R.round}),drawRoom):btn('Głosowanie',()=>send({t:'voting',r:R.round}),'go'));
-    if(R.phase==='play'&&cur.id!==R.me)below.append(btn(`Pomiń kolej: ${cur.name}`,()=>send({t:'skip',k:cur.k})));
+    if(R.phase==='play'&&R.opts.type!==0&&cur.id!==R.me)below.append(btn(`Pomiń kolej: ${cur.name}`,()=>send({t:'skip',k:cur.k})));
     if(voting)w.append(btn('Wróć do mówienia',()=>send({t:'talk',r:R.round}),'link'));else if(!R.result)w.append(next('Pomiń rundę','link'));w.append(btn('Do poczekalni','','link'));w.lastChild.onclick=()=>send({t:'lobby'});if(R.result)w.className='col';below.append(w);
     if(R.players.length<3)below.append(el('p','say','Do następnej rundy trzeba 3 osób'));
     if(off.length)below.append(el('small','',`Offline: ${off.join(', ')}. Karta czeka, aż wrócą. Kto już nie gra, tego usuń z listy poniżej.`))}

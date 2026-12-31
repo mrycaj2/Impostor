@@ -42,7 +42,7 @@ export class Room extends DurableObject{
       hostGone:host&&!on.has(host.id)?Math.max(0,HOST_GONE-(Date.now()-(host.off||0))):null,
       players:s.players.map(p=>({id:p.id,name:p.name,on:on.has(p.id),wait:!!g&&!g.ids.includes(p.id)}))};
     if(g){const here=x=>s.players.some(p=>p.id===x),n=g.order.length,i=[...Array(n).keys()].map(i=>(g.at+1+i)%n).find(i=>here(g.order[i]));
-      v.turn={id:g.order[g.at],name:g.names[g.order[g.at]],k:g.k,lap:g.lap,next:i===undefined||i===g.at?'':g.names[g.order[i]]};
+      v.start=g.names[g.start];v.turn={id:g.order[g.at],name:g.names[g.order[g.at]],k:g.k,lap:g.lap,next:i===undefined||i===g.at?'':g.names[g.order[i]]};
       v.table=g.ids.filter(here).map(id=>({id,name:g.names[id]}));v.max=g.imps.length;
       v.says=g.says.map(x=>({...x,name:g.names[x.id]}));v.votes=g.votes;
       v.card=!g.ids.includes(id)?null:g.imps.includes(id)?{imp:true,hint:g.hints[id]||''}:{word:g.word,cat:g.cat};
@@ -76,7 +76,7 @@ export class Room extends DurableObject{
       if(h&&(this.online().has(h.id)||Date.now()-(h.off||0)<HOST_GONE))return;s.host=id}
     else if(m.t==='say'||m.t==='skip'){const g=s.g;
       // k = numer kolejki; spóźnione albo podwójne dotknięcie nie zabierze głosu następnej osobie
-      if(s.phase!=='play'||m.k!==g.k||id!==g.order[g.at]&&!(m.t==='skip'&&id===s.host))return;
+      if(s.phase!=='play'||s.opts.type===0||m.k!==g.k||id!==g.order[g.at]&&!(m.t==='skip'&&id===s.host))return;
       if(m.t==='say'){const w=tidy(m.w,30);if(!w)return;g.says.push({id,w});if(g.says.length>100)g.says.shift()}
       this.advance()}
     else if(m.t==='vote'){const g=s.g;if(s.phase!=='vote'||m.r!==s.round||!g.ids.includes(id)||!Array.isArray(m.ids))return;
