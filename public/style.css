@@ -58,3 +58,16 @@ small{display:block;color:var(--soft);font-size:15px;margin-top:8px}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 #net{position:sticky;top:0;z-index:5;margin:0 -18px;padding:10px 18px;background:var(--sun);color:var(--dark);font-weight:800;text-align:center}
 details .pick button:not([aria-pressed=true]){background:var(--bg)}
+#card *,.cand *{pointer-events:none}
+.turn{text-align:center}.turn small{margin-top:2px}
+#says{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}#says:empty{display:none}
+#says li{background:var(--deep);border-radius:12px;padding:6px 12px;overflow-wrap:anywhere}#says b{color:var(--soft);font-weight:500;margin-right:4px}
+#resBox:not(:empty)+#vote{margin-top:22px}
+#votes{display:grid;gap:10px;margin-top:14px}
+.cand{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:4px 12px;text-align:left;padding:10px 14px;min-height:64px;border:3px solid transparent}
+.cand:disabled{cursor:default}
+.cand .who{display:grid}.cand .who b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cand .who span{font-weight:500;font-size:15px;opacity:.85;overflow-wrap:anywhere}
+.cand strong{font:800 28px "Karp Tytul",sans-serif}
+.from{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px}.from:empty{display:none}
+.av{display:inline-grid;place-content:center;width:40px;height:40px;border-radius:50%;color:var(--dark);font-weight:800;border:2px solid var(--dark)}
+.from .av{width:34px;height:34px;font-size:15px}

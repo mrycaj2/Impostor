@@ -38,7 +38,7 @@
 <ol>
 <li>Każdy po cichu sprawdza swoją kartę. Wszyscy dostają to samo hasło, impostor nie dostaje go wcale.</li>
 <li>Po kolei mówicie <b>jedno słowo</b>, które kojarzy się z hasłem. Zbyt oczywiste pomoże impostorowi, zbyt dziwne rzuci podejrzenie na was.</li>
-<li>Po dwóch kółkach gadacie i na trzy wskazujecie palcem podejrzanego.</li>
+<li>Po dwóch kółkach gadacie i głosujecie: w telefonach, gdy prowadzący włączy głosowanie, albo palcem na trzy.</li>
 <li>Trafiliście? Impostor ma ostatnią szansę: jeśli zgadnie hasło, i tak wygrywa.</li>
 </ol></details>
 </section>
@@ -64,6 +64,13 @@
 <section id="game" hidden>
 <div class="top"><div><h2 id="gT"></h2><small id="gS"></small></div><button class="back" data-leave aria-label="Wyjdź z pokoju">✕</button></div>
 <button id="card" aria-live="polite"></button>
+<div id="talk" class="bar" hidden>
+<div class="turn"><p class="say" id="turnT"></p><small id="turnS"></small></div>
+<form class="col" id="sayForm"><input class="field" id="word" maxlength="30" autocomplete="off" spellcheck="false" enterkeyhint="send" placeholder="Twoje słowo" aria-label="Twoje słowo"><button class="go">Gotowe</button><button type="button" class="link" id="bSkip">Pomiń wpisywanie</button></form>
+<ul id="says"></ul>
+</div>
+<div id="resBox"></div>
+<div id="vote" hidden><h2 id="voteT"></h2><small id="voteS" role="status"></small><div id="votes"></div></div>
 <div id="below" class="bar"></div>
 <div id="gameList"><h2>Gracze</h2><ul class="list" data-list></ul>
 <details><summary>Zaproś kogoś jeszcze</summary><div class="tick" data-invite style="margin-bottom:14px"></div></details></div>

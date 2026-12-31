@@ -36,7 +36,7 @@ addEventListener('online',()=>{if(code)connect()});
 function got(m){
   if(m.t==='state'){
     if(!R)wake();
-    if(R&&(R.round!==m.round||R.phase!==m.phase)){open=ask=false;if(R.round!==m.round)scrollTo(0,0)}
+    if(R&&(R.round!==m.round||R.phase!==m.phase)){open=ask=false;if(R.round!==m.round||m.phase==='vote'||m.phase==='end')scrollTo(0,0)}
     R=m;mem.set('last',m.code);clearTimeout(goneT);if(m.hostGone>0)goneT=setTimeout(()=>send({t:'sync'}),m.hostGone+300);
     drawRoom()}
   else if(m.t==='who'){R=null;$('who').textContent=m.names.length?'W pokoju: '+m.names.join(', '):'Wchodzisz jako pierwsza osoba, więc to ty prowadzisz grę.';
@@ -80,6 +80,34 @@ function drawList(){const boss=R.me===R.host;
       if(sel===p.id){const a=el('div','act');a.append(btn('Oddaj prowadzenie',()=>{sel=0;send({t:'give',id:p.id})}),btn('Usuń z pokoju',()=>{sel=0;send({t:'kick',id:p.id})}));li.append(a)}}
     return li}))}
 
+// ---------- kolejka i głosowanie ----------
+const TINT=['#ffd83d','#35b6bd','#ff8fab','#f59a4a','#b9e08a','#c5b3ff','#ffffff','#8ec9ff'];
+const initials=()=>{const t=R.table,low=x=>[...x][0].toLocaleUpperCase('pl'),o={};
+  for(const p of t){const a=low(p.name),same=t.filter(q=>low(q.name)===a).length>1;o[p.id]=a+(same?p.name.match(/ (\d+)$/)?.[1]||[...p.name][1]||'':'')}return o};
+const avatar=(id,ini)=>{const a=el('span','av',ini[id]||'?');a.style.background=TINT[id%TINT.length];a.title=R.table.find(p=>p.id===id)?.name||'';return a};
+let turnK='';
+function drawTalk(){const on=R.phase==='play';$('talk').hidden=!on;if(!on)return;const t=R.turn,mine=t.id===R.me;
+  $('turnT').textContent=mine?'Twoja kolej':'Teraz mówi '+t.name;
+  $('turnS').textContent=(mine?'Powiedz jedno słowo na głos i wpisz je tutaj. ':'')+`Kółko ${t.lap}`+(t.next?`, następna osoba: ${t.next===R.players.find(p=>p.id===R.me)?.name?'ty':t.next}`:'');
+  const k=R.code+R.round+':'+t.k;if(k!==turnK){turnK=k;$('word').value='';if(mine)navigator.vibrate?.(80)}
+  $('sayForm').hidden=!mine;
+  $('says').replaceChildren(...R.says.map(x=>{const l=el('li');l.append(el('b','',x.name),document.createTextNode(' '+x.w));return l}))}
+let voteK='';
+function drawVote(){const live=R.phase==='vote',any=Object.values(R.votes).some(v=>v.length);$('vote').hidden=!(live||R.phase==='end'&&any);if($('vote').hidden){voteK='';return}
+  const box=$('votes'),mine=R.votes[R.me]||[],can=live&&R.table.some(p=>p.id===R.me),ini=initials(),done=R.table.filter(p=>R.votes[p.id]?.length===Math.min(R.max,R.table.length-1)).length;
+  $('voteT').textContent=live?'Kto jest impostorem?':'Kto na kogo głosował';
+  $('voteS').textContent=live?`${can?R.max>1?`Masz ${R.max} głosy: ${mine.length} z ${R.max} oddane. `:'Masz jeden głos. ':'Głosujesz od następnej rundy. '}Zagłosowało ${done} z ${R.table.length}.`:'';
+  // Przyciski zostają te same, zmienia się tylko ich treść. Inaczej cudzy głos mógłby połknąć twoje dotknięcie.
+  const k=R.code+R.round+':'+R.table.map(p=>p.id);
+  if(k!==voteK){voteK=k;box.replaceChildren(...R.table.map(p=>{const b=btn('',()=>{const now=R.votes[R.me]||[];
+    const ids=now.includes(p.id)?now.filter(x=>x!==p.id):[...now,p.id].slice(-R.max);R.votes[R.me]=ids;drawVote();send({t:'vote',r:R.round,ids})},'cand');b.dataset.id=p.id;return b}))}
+  for(const b of box.children){const id=+b.dataset.id,p=R.table.find(p=>p.id===id),from=R.table.filter(v=>R.votes[v.id]?.includes(id)).map(v=>v.id);
+    b.disabled=!can||id===R.me;b.setAttribute('aria-pressed',mine.includes(id));
+    const t=el('span','who');t.append(el('b','',p.name+(id===R.me?' (ty)':'')));const w=R.says.filter(x=>x.id===id).map(x=>x.w).join(', ');if(w)t.append(el('span','',w));
+    const v=el('span','from');v.append(...from.map(i=>avatar(i,ini)));
+    b.setAttribute('aria-label',`${p.name}, głosy: ${from.length}${from.length?' od '+from.map(i=>R.table.find(p=>p.id===i).name).join(', '):''}`);
+    b.replaceChildren(avatar(id,ini),t,el('strong','',from.length||''),v)}}
+
 const fit=c=>{const b=c.querySelector('.big');if(!b||c.hidden)return;for(let z=52;z>20;z-=2){b.style.fontSize=z+'px';if(b.scrollWidth<=c.clientWidth-40&&b.offsetHeight<z*1.15*3.5)break}};
 const result=(word,imps)=>{const r=el('div','col res');r.innerHTML=FACE;r.append(el('p','','Hasło'),el('div','big',word),el('p','',imps.length>1?'Impostorzy':'Impostor'),el('div','big',imps.join(', ')));return r};
 const revealBtn=(f,redraw)=>btn(ask?'Na pewno? Dotknij jeszcze raz':'Po głosowaniu: pokaż impostora',()=>{if(ask){ask=false;f()}else{ask=true;redraw()}},'go');
@@ -88,6 +116,7 @@ function face(card,c){if(!c)return card.append(el('span','big','Zaraz grasz'),el
   else card.append(el('span','',c.cat),el('span','big',c.word),el('span','','Dotknij, żeby schować'))}
 
 // ---------- pokój ----------
+let belowK='';
 function drawRoom(){const boss=R.me===R.host,host=R.players.find(p=>p.id===R.host)?.name||'gospodarz',off=R.players.filter(p=>!p.on&&p.id!==R.me).map(p=>p.name);
   drawInvite();drawList();
   const claim=()=>R.hostGone===0&&!boss?[el('p','say',`${host} jest offline.`),btn('Przejmij prowadzenie',()=>send({t:'claim'}),'go')]:[];
@@ -98,15 +127,17 @@ function drawRoom(){const boss=R.me===R.host,host=R.players.find(p=>p.id===R.hos
     $('lobbySet').hidden=!boss;if(boss)drawOpts($('lobbyOpts'),R.opts,R.players.length,x=>{R.opts=clean({...R.opts,...x});send({t:'opts',o:x});drawRoom()});
     return}
   show('game');$('gameList').hidden=false;$('gT').textContent='Runda '+R.round;$('gS').textContent=`Pokój ${R.code}, ${people(R.players.length)}`;
-  const card=$('card'),below=$('below');card.hidden=!!R.result;card.className=open&&R.card?'w':'';card.replaceChildren();
+  const card=$('card'),below=$('below');card.hidden=R.phase!=='play';drawTalk();drawVote();card.className=open&&R.card?'w':'';card.replaceChildren();
   if(!R.card||open)face(card,R.card);
   else card.append(el('span','','Zasłoń ekran przed sąsiadem'),el('span','big','Pokaż kartę'),el('span','','Dotknij, żeby zobaczyć'));
   fit(card);card.onclick=()=>{if(R.card){open=!open;drawRoom()}};
-  below.replaceChildren();
-  if(R.result)below.append(result(R.result.word,R.result.imps));else below.append(el('p','say','Zaczyna '+R.start));
+  const voting=R.phase==='vote',cur=R.turn,sig=JSON.stringify([R.code,R.round,R.phase,boss,host,ask,cur,off,R.hostGone===0,R.players.length,R.me]);
+  if(sig===belowK)return;belowK=sig;below.replaceChildren();
+  if(R.result)$('resBox').replaceChildren(result(R.result.word,R.result.imps));else $('resBox').replaceChildren();
   if(boss){const next=(t,c)=>{const b=btn(t,()=>send({t:'next',r:R.round}),c);b.disabled=R.players.length<3;return b},w=el('div','two');
-    below.append(R.result?next('Następna runda','go'):revealBtn(()=>send({t:'reveal',r:R.round}),drawRoom));
-    if(!R.result)w.append(next('Pomiń rundę','link'));w.append(btn('Do poczekalni','','link'));w.lastChild.onclick=()=>send({t:'lobby'});if(R.result)w.className='col';below.append(w);
+    below.append(R.result?next('Następna runda','go'):voting?revealBtn(()=>send({t:'reveal',r:R.round}),drawRoom):btn('Głosowanie',()=>send({t:'voting',r:R.round}),'go'));
+    if(R.phase==='play'&&cur.id!==R.me)below.append(btn(`Pomiń kolej: ${cur.name}`,()=>send({t:'skip',k:cur.k})));
+    if(voting)w.append(btn('Wróć do mówienia',()=>send({t:'talk',r:R.round}),'link'));else if(!R.result)w.append(next('Pomiń rundę','link'));w.append(btn('Do poczekalni','','link'));w.lastChild.onclick=()=>send({t:'lobby'});if(R.result)w.className='col';below.append(w);
     if(R.players.length<3)below.append(el('p','say','Do następnej rundy trzeba 3 osób'));
     if(off.length)below.append(el('small','',`Offline: ${off.join(', ')}. Karta czeka, aż wrócą. Kto już nie gra, tego usuń z listy poniżej.`))}
   else below.append(el('small','',R.result?`Następną rundę włącza ${host}. Karta pojawi się sama.`:`Grę prowadzi ${host}.`),...claim())}
@@ -116,7 +147,7 @@ const soloSave=()=>mem.set('solo',solo);
 function drawSolo(){solo={n:5,o:{...DEFAULTS},used:[],r:0,g:null,...solo};soloSave();
   if(!inSolo){show('solo');$('n').textContent=solo.n;$('nM').disabled=solo.n<=3;$('nP').disabled=solo.n>=20;
     drawOpts($('soloOpts'),solo.o,solo.n,x=>{solo.o=clean({...solo.o,...x});drawSolo()});return}
-  show('game');const g=solo.g,card=$('card'),below=$('below'),done=solo.at>solo.n;
+  show('game');belowK=voteK='';$('talk').hidden=$('vote').hidden=true;$('resBox').replaceChildren();const g=solo.g,card=$('card'),below=$('below'),done=solo.at>solo.n;
   $('gameList').hidden=true;$('gT').textContent='Runda '+solo.r;$('gS').textContent=`Jeden telefon, ${people(solo.n)}`;
   card.hidden=done;card.className=open?'w':'';card.replaceChildren();below.replaceChildren();
   if(!done){if(open)face(card,g.imps.includes(solo.at)?{imp:true,hint:g.hints[solo.at]}:g);
@@ -129,6 +160,8 @@ function soloNext(){const{used,...g}=deal(solo.o,Array.from({length:solo.n},(_,i
 // ---------- przyciski ----------
 $('bNew').onclick=async e=>{const b=e.currentTarget;b.disabled=true;$('homeErr').textContent='';
   try{const r=await fetch('/api/rooms',{method:'POST'});if(!r.ok)throw 0;enter((await r.json()).code)}catch{$('homeErr').textContent='Nie udało się założyć pokoju. Sprawdź internet i spróbuj jeszcze raz.'}b.disabled=false};
+$('sayForm').onsubmit=e=>{e.preventDefault();const w=$('word').value.trim();if(!w)return $('word').focus();$('word').blur();send({t:'say',k:R.turn.k,w})};
+$('bSkip').onclick=()=>send({t:'skip',k:R.turn.k});
 $('bJoin').onclick=()=>{$('codeErr').textContent='';$('code').value='';show('join');$('code').focus()};
 $('bSolo').onclick=()=>{inSolo=false;drawSolo()};
 $('bSoloGo').onclick=()=>{solo.r=0;soloNext()};
